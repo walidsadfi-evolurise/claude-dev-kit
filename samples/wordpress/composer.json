@@ -9,9 +9,9 @@
   "require-dev": {
     "phpunit/phpunit": "^9.6",
     "roots/wordpress-core-installer": "^4.0",
-    "roots/wordpress-full": ">=7.2",
+    "roots/wordpress-full": "~7.2.0",
     "wp-coding-standards/wpcs": "^3.4",
-    "wp-phpunit/wp-phpunit": ">=7.2",
+    "wp-phpunit/wp-phpunit": "~7.2.0",
     "yoast/phpunit-polyfills": "^4.0"
   },
   "config": {

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to claude-dev-kit are documented here. The format is based on
+All notable changes to tam-dev-kit are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/); the project follows SemVer.
 
 The `version` in `.claude-plugin/plugin.json` is what reaches installed clients.
@@ -11,13 +11,29 @@ PR merges and the tag is published. Pull requests add entries under
 ## [Unreleased]
 
 ### Added
-- **WordPress stack profile, checked in CI.** `instructions/stacks/wordpress.md` covers plugins and themes, WooCommerce extensions included: the three ways a repo sets up the WordPress test suite (Composer packages, `bin/install-wp-tests.sh`, wp-env), WordPress Coding Standards, Playwright through `@wordpress/scripts`, and what goes wrong when WordPress is treated as plain PHP: the suite runs on PHPUnit 9 only, it drops the tables of the database it is given, and code that runs while the plugin loads reports as uncovered. `dev-kit-setup` detects the stack from a plugin or theme header. A sample plugin in `samples/wordpress/` and a `wordpress` job in the Stacks workflow run the profile's install, lint, test and coverage commands on every change to either, with the tests loaded in WordPress on a MariaDB service.
+- **WordPress stack profile, checked in CI.** `instructions/stacks/wordpress.md` covers plugins and themes, WooCommerce extensions included: the three ways a repo sets up the WordPress test suite (Composer packages, `bin/install-wp-tests.sh`, wp-env), WordPress Coding Standards, Playwright through `@wordpress/scripts`, and what goes wrong when WordPress is treated as plain PHP: the suite runs on PHPUnit 9 only, it drops the tables of the database it is given, and code that runs while the plugin loads reports as uncovered. `dev-kit-setup` detects the stack from a plugin or theme header at the project root. A sample plugin in `samples/wordpress/` and a `wordpress` job in the Stacks workflow run the profile's install, lint, test and coverage commands on every change to either, with the tests loaded in WordPress on a MariaDB service.
+
+## [0.25.0] - 2026-12-27
+
+### Changed
+- **The repo and its marketplace are now called `tam-dev-kit` (#112).** The kit runs on several agents, not only Claude Code. The plugin is still `fullstack-dev-kit`, so its commands don't change.
+  - **Claude Code:** existing installs keep working and updating. Each session shows how to switch, or how to remove the old copy if both are installed. The reminder is computed locally and sends nothing.
+  - **Codex:** existing installs keep working, but Codex can't update them until you switch.
+  - **Repos whose `.claude/settings.json` names `claude-dev-kit`:** a new machine doesn't load the kit until that file is updated once.
+  - The setup wizard uses the new name and doesn't install a second copy next to an old one in Claude Code.
+  - How to switch: [Moving from claude-dev-kit](README.md#moving-from-claude-dev-kit).
+- **Long skills stay short through review, not a word cap (#241).** The test that kept `knowledge-base` and `create-pr` under 75% of their old size is removed: the cap was raised whenever a rule was added, so it didn't hold anything back. A PR that makes a skill noticeably longer now says why, and review weighs it. The test that pins the rules most likely to be lost in a shorter wording stays.
+- **`/guided-review` says which part stays in the main conversation (#156).** The guide and the reviewer's follow-ups do; the skill's own `pr-review` pass may still run in the `pr-reviewer` subagent. Before, "Don't hand it to a subagent" could be read as forbidding that subagent too.
 
 ### Fixed
+- **Decision titles that mention an issue number keep their full text (#241).** In a decision record's front matter, an unquoted ` #123` started a YAML comment, so anything reading the title, such as an index or a connector, got it cut short. `knowledge-base` now writes `title`, each `stories` item and any other free-text front-matter value in double quotes, escaping `"` and `\`, and the kit's two cut titles are quoted. The front-matter test now holds the kit's decision entries to that rule. For descriptions it also catches a value that starts with `#` or a YAML indicator such as a backtick or `[`, a ` #` on a later line, a value that starts on the next line, an unquoted `: `, text after a closing quote, an invalid escape and text on a block scalar header, and it lists every offending file at once.
 - **Re-running the setup wizard preserves tracker settings (#222).** Selecting the same tracker keeps its existing settings. Switching trackers starts a fresh block, and selecting None for the tracker or PR host removes that setting instead of choosing a default.
 - **`fix-pr` starts the late-feedback watcher from the plugin's own path (#248).** Its command read `$CLAUDE_PLUGIN_ROOT` in Bash, where Claude Code doesn't set it, so the path was wrong and late comments could go unchecked. It now uses `${CLAUDE_PLUGIN_ROOT}`, which Claude Code replaces with the real path when it loads the skill.
 - **The late-feedback watcher no longer takes a failed GitHub call for a bot all-clear (#249).** `gh api` prints error bodies on stdout, and the watcher counted any output as an approval, so `fix-pr` could close out on an error such as a rate limit. It now needs both the reactions and the reviews calls to succeed; if one fails, it says so and keeps watching.
 - **The PR footer no longer says a human approved the plan when nobody did (#255).** It was fixed text, so PRs from `--auto-approve` runs, and from `create-pr` with no plan, said it too. The footer now says that a human approved the plan, that it was auto-approved, or nothing about a plan. It still asks for human review before merge every time.
+- **`guided-review` no longer lists a file as both a stop and safe to skim (#155).** A generated copy of an instruction file (for example a bundled skill) is safe to skim, with its canonical source as the stop, only when the base branch confirms it is generated from that source, the source is in the diff, and the source's change accounts for the copy's. A copy whose source isn't in the diff stays a stop, since it is the only place the change shows.
+- **Telemetry counts a session only when it used the kit (#125).** It looked for kit names anywhere in the transcript. That counted sessions that only had the kit installed, because the agent lists its available skills there, and the list of names was missing the newer skills and agents. It now looks for the record Claude Code or Codex writes when a kit command, skill, or agent starts, so there is no list to keep up to date. A session checked before it uses the kit is still reported once it does. What is sent is unchanged. Expect fewer reported sessions from this version on: compare usage by `kit_version`.
+- **A story's self-review can fix its findings before the PR exists (#247).** It handed blocking findings to `pr-fixer` (`fix-pr` on Codex), whose first rule is to stop when the branch has no PR. The caller now says there is no PR yet, and the fixer skips that check and every step that needs a PR: commits (`create-pr` commits the work), push, replies, issue filing and the feedback watcher. Deferred items and decision records go back to the story: the deferred items are listed in the PR and offered in `follow-ups`, and the records reach its "Decisions recorded" section. Any other run still stops without an open PR.
 
 ## [0.24.0] - 2026-12-22
 

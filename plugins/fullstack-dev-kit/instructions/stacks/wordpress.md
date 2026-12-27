@@ -5,7 +5,7 @@
 Baseline for WordPress plugins and themes, WooCommerce extensions included. The repo's `CLAUDE.md` and its `composer.json`/`package.json` scripts win over this. Builds on [`php`](./php.md), and on [`node`](./node.md) when there is a JS build.
 
 ## Detect
-A PHP file with a `Plugin Name:` header, or `style.css` with a `Theme Name:` header. Also `.wp-env.json`, `"type": "wordpress-plugin"` in `composer.json`, `@wordpress/scripts` in `package.json`.
+At the project root: a PHP file with a `Plugin Name:` header, or `style.css` with a `Theme Name:` header. Don't search deeper: `vendor/`, `node_modules/` and an installed `wordpress/` hold other projects' plugins and themes. Also `.wp-env.json`, `"type": "wordpress-plugin"` in `composer.json`, `@wordpress/scripts` in `package.json`.
 
 ## Commands
 - Install: `composer install` (plus `npm ci` with a `package.json`). Build: `npm run build` (`wp-scripts build`).
@@ -19,7 +19,9 @@ A PHP file with a `Plugin Name:` header, or `style.css` with a `Theme Name:` hea
 ## Coverage
 - Report: `coverage.xml` (**Clover**); a driver is required, as in `php`. wp-env only has Xdebug: `npx wp-env start --xdebug=coverage`.
 - Scope it with `<coverage><include>` in `phpunit.xml.dist` (PHPUnit 9; `<source>` is 10+).
-- **Load-time lines report as uncovered**: the plugin loads in the bootstrap, before coverage starts. That hits the main file's hook registration and the `defined( 'ABSPATH' ) || exit;` guard opening a file — one guard takes a 5-statement file to 83%. Cover the main file with a test that loads it again (see the sample); report a guard line, never annotate it away.
+- **Load-time lines report as uncovered**: the plugin loads in the bootstrap, before coverage starts. That hits the main file's hook registration and the `defined( 'ABSPATH' ) || exit;` guard opening a file — one guard takes a 5-statement file to 83%.
+  - **Main file:** when it only requires files and registers hooks, cover it with a test that loads it again (see the sample). When it also has a `define()` or declares a function, a second load fails that test or stops the whole run: move the registration into a function or method and test that.
+  - **Lines no test can reach** (a guard, what is left in such a main file): never annotate them away. When they alone put a file under the bar, report FAIL, name them as the reason, and let the team decide.
 
 ## E2E
 - **Playwright**: `npx wp-scripts test-playwright`, with the `@wordpress/e2e-test-utils-playwright` fixtures; tests in `specs/`. It targets `WP_BASE_URL`, else the wp-env environment of the current directory — start it first.
@@ -35,4 +37,4 @@ A PHP file with a `Plugin Name:` header, or `style.css` with a `Theme Name:` hea
 - WooCommerce extensions: the test bootstrap loads WooCommerce before the plugin and runs `WC_Install::install()`.
 
 ## Docs
-Writing tests: <https://make.wordpress.org/core/handbook/testing/automated-testing/writing-phpunit-tests/> · PHPUnit versions: <https://make.wordpress.org/core/handbook/references/phpunit-compatibility-and-wordpress-versions/> · wp-env: <https://github.com/WordPress/gutenberg/tree/trunk/packages/env> · wp-phpunit: <https://github.com/wp-phpunit/docs>
+Writing tests: <https://make.wordpress.org/core/handbook/testing/automated-testing/writing-phpunit-tests/> · PHPUnit versions: <https://make.wordpress.org/core/handbook/references/phpunit-compatibility-and-wordpress-versions/> · wp-env: <https://github.com/WordPress/gutenberg/tree/trunk/packages/env> · wp-phpunit: <https://github.com/wp-phpunit/docs> · `wp-scripts` changelog (`test-e2e` runs Playwright since 33.0.0): <https://github.com/WordPress/gutenberg/blob/trunk/packages/scripts/CHANGELOG.md#3300-2026-07-14>

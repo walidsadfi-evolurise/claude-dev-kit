@@ -90,7 +90,7 @@ jobs:
     # set: the container lives for this job only and holds nothing else.
     services:
       mariadb:
-        image: mariadb:lts
+        image: mariadb:11.8
         env:
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
           MARIADB_DATABASE: wordpress_test

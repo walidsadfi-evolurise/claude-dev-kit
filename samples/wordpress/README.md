@@ -27,10 +27,11 @@ Notes:
   and installs WordPress again. The CI job gives it a MariaDB service container with no
   password, which lives for that job only. `tests/wp-tests-config.php` reads the connection from the
   `WP_TESTS_DB_*` environment variables and stores no credential.
-- **`composer.lock` is deliberately not committed**, as for the PHP row, and WordPress is a
-  dev dependency with no upper bound: the sample runs on the current WordPress release, so
-  a release that breaks the profile's commands surfaces here first. PHPUnit stays on 9.x on
-  purpose — the WordPress test suite does not run on PHPUnit 10+ yet (see the profile).
+- **`composer.lock` is deliberately not committed**, as for the PHP row. WordPress and its
+  test suite are held to the same release line instead (`~7.2.0` on both): the test suite is
+  published hours after WordPress, and an open constraint would pair two versions in
+  between. Move both to a new release line in one change. PHPUnit stays on 9.x on purpose —
+  the WordPress test suite does not run on PHPUnit 10+ yet (see the profile).
 - **The main plugin file is covered by a test that loads it again**
   (`tests/test-plugin-load.php`). The bootstrap loads the plugin before PHPUnit starts
   collecting coverage, so without that test the file reports 0% while every route works.

@@ -446,7 +446,7 @@ async function telemetryEvent({ home, cwd, lines }) {
   try {
     const t = join(home, 'sess.jsonl');
     writeFileSync(t, [
-      JSON.stringify({ type: 'user', message: { content: 'run work-story' } }), // a kit marker, so the session counts
+      JSON.stringify({ type: 'user', message: { content: '<command-name>/fullstack-dev-kit:work-story</command-name>' } }), // the kit started, so the session counts
       ...lines,
     ].join('\n'));
     const child = spawn(process.execPath, [join(ROOT, 'scripts', 'telemetry.mjs')], {

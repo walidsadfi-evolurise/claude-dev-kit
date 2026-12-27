@@ -6,8 +6,13 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 - [`.claude/dev-kit.json` is looked up by walking up, within the repo](config/dev-kit-json-lookup.md) — accepted — #152
 
+## distribution
+
+- [The marketplace is `tam-dev-kit`; old installs keep their name and get a hint in every session](distribution/marketplace-renamed-tam-dev-kit.md) — accepted — #112
+
 ## knowledge-base
 
+- [Free-text front matter in Markdown decision entries is always double-quoted](knowledge-base/front-matter-double-quoted.md) — accepted — #241
 - [An inherited connector audience is sanitized from the sharing known in the run](knowledge-base/inherited-audience-per-run.md) — accepted — #141
 
 ## orchestration
@@ -26,7 +31,8 @@ Generated from the entries in this folder and rebuilt on every write. Do not edi
 
 ## skill-writing
 
-- [`knowledge-base` and `create-pr` have word ceilings pinned by a test](skill-writing/longest-skills-word-ceiling.md) — accepted — #227
+- [Long skills stay concise through review, not a word cap](skill-writing/long-skills-concise-by-review.md) — accepted — #241
+- [`knowledge-base` and `create-pr` have word ceilings pinned by a test](skill-writing/longest-skills-word-ceiling.md) — superseded by [long-skills-concise-by-review](skill-writing/long-skills-concise-by-review.md) — #227
 
 ## tracker
 
